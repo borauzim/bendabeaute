@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head><script>
+window.ownerBrowserErrors = []; window.ownerRequests = []; window.OWNER_FIXTURE = {catalogue: []};
+window.authFixture = {email: 'demo@example.fr', role: '', photo_url: null, telephones: []};
+window.location.assign = path => { window.authRedirect = path; };
+window.location.replace = path => { window.authRedirect = path; };
+window.fetch = async (path, options = {}) => {
+  const body = typeof options.body === 'string' ? JSON.parse(options.body) : options.body instanceof FormData ? Object.fromEntries(options.body) : null;
+  ownerRequests.push({path, body, headers: options.headers});
+  let data;
+  if (path === '/api/auth/configuration/') data = {csrf_token: 'fresh-security', otp_code_length: 6, google_client_id: ''};
+  else if (path === '/api/auth/moi/') return {ok: false, status: 403, json: async () => ({succes: false})};
+  else if (path === '/api/auth/otp/demander/') data = {challenge_id: 'fake-challenge', renvoi_dans: 60};
+  else if (path === '/api/auth/otp/verifier/') data = {utilisateur: authFixture, choix_role_requis: true, profil_requis: false};
+  else if (path === '/api/auth/role/') {
+    authFixture.role = body.role; data = {utilisateur: authFixture, choix_role_requis: false, profil_requis: true};
+  } else if (path === '/api/auth/profil/coiffeur/') {
+    Object.assign(authFixture, {nom: body.nom, prenom: body.prenom, telephones: JSON.parse(body.telephones), photo_url: '/api/auth/profil/photo/'});
+    data = {utilisateur: authFixture, profil_requis: false, redirection: '/coiffeur/'};
+  } else throw new Error('Unexpected auth API: ' + path);
+  return {ok: true, status: 200, json: async () => ({succes: true, donnees: data})};
+};
+</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e86524">
+  <meta name="description" content="SalonPro, votre salon à portée de main.">
+  <title>SalonPro — Connexion</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="file:///C:/Users/UJISHA/Desktop/SalonPro/frontend/assets/images/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="file:///C:/Users/UJISHA/Desktop/SalonPro/frontend/assets/css/app.css?v=auth-logo-1">
+  <script src="file:///C:/Users/UJISHA/Desktop/SalonPro/frontend/assets/js/auth.js?v=coiffeur-profile-1" defer></script>
+  <script src="file:///C:/Users/UJISHA/Desktop/SalonPro/frontend/assets/js/pwa.js" defer></script>
+<link rel="stylesheet" href="file:///C:/Users/UJISHA/Desktop/SalonPro/frontend/assets/css/image-upload.css?v=1"><script src="file:///C:/Users/UJISHA/Desktop/SalonPro/frontend/assets/js/image-upload.js?v=1" defer></script></head>
+<body class="auth-page">
+  <main class="login-layout">
+    <aside class="brand-panel">
+      <a class="brand" href="/" aria-label="SalonPro, accueil"><span class="brand-icon" aria-hidden="true"><img src="file:///C:/Users/UJISHA/Desktop/SalonPro/frontend/assets/images/icon-192.png?v=auth-logo-1" width="42" height="42" alt=""></span><span class="brand-name">Salon<span>Pro</span></span></a>
+      <div class="brand-story"><span class="eyebrow">VOTRE SALON, NOTRE PASSION</span>
+        <h1>Le talent est à vous.<br>La simplicité,<br><em>c’est SalonPro.</em></h1>
+        <p>Un espace pour vous concentrer sur ce qui compte : votre salon et vos clients.</p>
+        <div class="brand-detail"><span aria-hidden="true">✦</span> Pensé pour les professionnels de la coiffure</div>
+      </div>
+      <span class="brand-footer">SALONPRO · Votre salon à portée de main</span>
+    </aside>
+    <section class="login-panel" aria-labelledby="welcome-title">
+      <div class="auth-card"><div class="auth-brand"><a class="brand" href="/" aria-label="SalonPro, accueil"><span class="brand-icon" aria-hidden="true"><img src="file:///C:/Users/UJISHA/Desktop/SalonPro/frontend/assets/images/icon-192.png?v=auth-logo-1" width="42" height="42" alt=""></span><span class="brand-name">Salon<span>Pro</span></span></a><p>La gestion de votre salon simplifiée</p></div>
+        <div id="auth-intro"><span class="eyebrow">BIENVENUE CHEZ VOUS</span>
+        <h2 id="welcome-title">Bienvenue sur SalonPro</h2>
+        <p class="subtitle">Connectez-vous et retrouvez votre espace.</p></div>
+        <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+        <section id="email-step">
+          <form id="email-form">
+            <label for="email">Adresse email</label>
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="vous@exemple.fr" maxlength="254" required>
+            <button id="request-code" class="button primary" type="submit" disabled>Recevoir mon code <span aria-hidden="true">→</span></button>
+          </form>
+          <div class="separator"><span>ou</span></div>
+          <div id="google-button" class="google-container"></div>
+          <button id="google-placeholder" class="button secondary" type="button" disabled><img class="google-mark" src="file:///C:/Users/UJISHA/Desktop/SalonPro/frontend/assets/images/google.svg" width="20" height="20" alt="" aria-hidden="true"> Continuer avec Google</button>
+          <p id="google-info" class="small-note">Initialisation de la connexion…</p>
+        </section>
+        <section id="otp-step" hidden aria-labelledby="otp-title">
+          <h3 id="otp-title">Vérifiez votre email</h3>
+          <p class="subtitle">Saisissez le code envoyé à <strong id="otp-email"></strong>. Il est valable <span id="otp-validity">15 minutes</span>.</p>
+          <form id="otp-form">
+            <label for="otp-code">Votre code à 6 chiffres</label>
+            <input id="otp-code" class="otp-input" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" placeholder="000000" required aria-describedby="otp-help">
+            <p id="otp-help" class="small-note">La connexion se lance automatiquement après les 6 chiffres. Ce code est personnel et utilisable une seule fois.</p>
+          </form>
+          <p id="resend-help" class="small-note">Vous n’avez pas reçu le code ? Vérifiez les spams ou demandez un nouvel envoi.</p>
+          <button id="resend-code" class="text-button" type="button" aria-describedby="resend-help" disabled>Renvoyer un code</button>
+          <button id="change-email" class="text-button" type="button">Modifier mon adresse email</button>
+        </section>
+        <section id="role-step" hidden aria-labelledby="role-title">
+          <h3 id="role-title">Comment utilisez-vous SalonPro ?</h3>
+          <p class="subtitle">Choisissez votre espace professionnel. Ce choix est définitif.</p>
+          <button class="role-card" type="button" data-role="PROPRIETAIRE"><span class="role-symbol" aria-hidden="true">⌂</span><span><strong>Je suis propriétaire</strong><small>Je crée et je gère mon salon.</small></span><span aria-hidden="true">→</span></button>
+          <button class="role-card" type="button" data-role="COIFFEUR"><span class="role-symbol" aria-hidden="true">✂</span><span><strong>Je suis coiffeur</strong><small>Je travaille dans un salon.</small></span><span aria-hidden="true">→</span></button>
+        </section>
+        <section id="profile-step" hidden aria-labelledby="profile-title">
+          <span class="eyebrow" id="profile-space">VOTRE PROFIL</span>
+          <h2 id="profile-title">Faisons connaissance</h2>
+          <p class="subtitle">Ajoutez votre photo et vos informations pour commencer.</p>
+          <p class="profile-account">Compte : <strong id="profile-email"></strong></p>
+          <form id="profile-form" enctype="multipart/form-data">
+            <div class="photo-field">
+              <div class="photo-preview"><img id="profile-photo-preview" alt="Aperçu de votre photo de profil" hidden><span id="profile-photo-placeholder" aria-hidden="true">♙</span></div>
+              <div><label for="profile-photo">Votre photo de profil</label><input id="profile-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="photo-help" required><p id="photo-help" class="small-note">JPEG, PNG ou WebP · 5 Mo maximum.</p></div>
+            </div>
+            <div class="profile-form-grid">
+              <div><label for="profile-nom">Nom</label><input id="profile-nom" name="nom" autocomplete="family-name" maxlength="150" placeholder="Votre nom" required></div>
+              <div><label for="profile-post-nom">Post-nom</label><input id="profile-post-nom" name="post_nom" maxlength="150" placeholder="Votre post-nom" required></div>
+              <div><label for="profile-prenom">Prénom</label><input id="profile-prenom" name="prenom" autocomplete="given-name" maxlength="150" placeholder="Votre prénom" required></div>
+              <div><label for="profile-birth">Date de naissance</label><input id="profile-birth" name="date_naissance" type="date" autocomplete="bday" required></div>
+            </div>
+            <fieldset class="phone-fieldset"><legend>Numéros de téléphone</legend><p class="small-note" id="phone-help">Indiquez au moins un numéro, avec l’indicatif si nécessaire (ex. +243…). Le premier sera votre numéro principal.</p><div id="profile-phones"></div><button id="add-phone" class="text-button add-phone" type="button">+ Ajouter un numéro</button></fieldset>
+            <button id="save-profile" class="button primary" type="submit">Enregistrer et continuer <span aria-hidden="true">→</span></button>
+          </form>
+          <button id="profile-logout" class="text-button" type="button">Se déconnecter</button>
+        </section>
+        <div class="trust-note"><span aria-hidden="true">◇</span> Une connexion sécurisée, sans mot de passe.</div>
+        <p class="client-note">Vous êtes client ? Scannez le QR code de votre salon pour accéder à sa boutique.</p>
+        <noscript><p>Activez JavaScript pour vous connecter à SalonPro.</p></noscript>
+      </div>
+      <footer>© SalonPro · Conçu pour votre quotidien</footer>
+    </section>
+  </main>
+<script>
+window.addEventListener('load', async () => {
+  const results = [], wait = () => new Promise(resolve => setTimeout(resolve, 80)), el = id => document.getElementById(id);
+  const assert = (condition, name) => { if (!condition) throw new Error(name); results.push(name); };
+  const submit = id => el(id).dispatchEvent(new Event('submit', {bubbles: true, cancelable: true}));
+  let failure = null;
+  try {
+    await wait(); assert(!el('request-code').disabled, 'Authentication server initializes');
+    el('email').value = 'demo@example.fr'; submit('email-form'); await wait();
+    assert(!el('otp-step').hidden, 'Email starts six-digit OTP flow');
+    el('otp-code').value = '123456'; el('otp-code').dispatchEvent(new Event('input')); await wait();
+    assert(!el('role-step').hidden, 'Six digits automatically authenticate and show role choice');
+    document.querySelector('[data-role="COIFFEUR"]').click(); await wait();
+    assert(!el('profile-step').hidden && el('profile-space').textContent.includes('COIFFEUR'), 'Coiffeur role opens own identity form');
+    assert(el('add-phone').hidden && el('profile-phones').children.length === 1 && el('phone-help').textContent.includes('WhatsApp'), 'Single WhatsApp field with country-code guidance');
+    el('profile-nom').value = 'Kasongo'; el('profile-post-nom').value = 'Mbuyi'; el('profile-prenom').value = 'Jean'; el('profile-birth').value = '1998-05-12';
+    el('profile-phones').querySelector('input').value = '0812345678';
+    const photo = new File(['fixture'], 'portrait.png', {type: 'image/png'});
+    if (document.__simulatedDOM) { el('profile-photo').files = [photo]; el('profile-photo').value = 'portrait.png'; }
+    else { const transfer = new DataTransfer(); transfer.items.add(photo); el('profile-photo').files = transfer.files; }
+    el('profile-photo').dispatchEvent(new Event('change', {bubbles: true})); submit('profile-form'); await wait();
+    const request = ownerRequests.find(row => row.path === '/api/auth/profil/coiffeur/');
+    assert(request?.body.photo.name === 'portrait.png' && request.body.telephones === '["0812345678"]' && request.headers['X-CSRFToken'] === 'fresh-security', 'Coiffeur profile sends photo, WhatsApp and renewed CSRF token');
+    assert(window.authRedirect === '/coiffeur/', 'Completed coiffeur profile opens salon-code screen');
+  } catch (error) { failure = error.message; }
+  const output = document.createElement('pre'); output.id = 'owner-check-result';
+  output.textContent = JSON.stringify({status: failure ? 'failed' : 'passed', checks: results, failure}); document.body.append(output);
+});
+</script></body>
+</html>

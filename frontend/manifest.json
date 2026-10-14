@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "Benda Beauté",
+  "short_name": "Benda Beauté",
+  "description": "Votre salon à portée de main",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#faf9f7",
+  "theme_color": "#e86524",
+  "icons": [
+    {"src": "/assets/images/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/images/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/images/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

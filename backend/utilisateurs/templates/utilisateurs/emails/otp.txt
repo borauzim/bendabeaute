@@ -1,0 +1,21 @@
+Benda Beauté
+La gestion de votre salon simplifiée
+
+Bonjour,
+
+Voici votre code pour accéder à votre espace Benda Beauté.
+
+Votre code de connexion : {{ code }}
+
+Ce code est valable {{ validite }} et ne peut être utilisé qu’une seule fois.
+Saisissez les 6 chiffres sur la page de connexion ouverte dans votre navigateur.
+
+Si vous avez demandé plusieurs codes, utilisez celui du dernier email reçu.
+Ne partagez jamais ce code. Benda Beauté ne vous demandera jamais de le transmettre par téléphone ou par message.
+
+Vous n’êtes pas à l’origine de cette demande ? Ignorez cet email : aucune connexion ne sera effectuée sans validation du code.
+
+Email de connexion : {{ email }}
+Ceci est un message automatique. Merci de ne pas y répondre.
+
+© {{ annee }} Benda Beauté · Votre salon, notre passion.

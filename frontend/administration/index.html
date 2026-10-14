@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827"><title>Administration — Benda Beauté</title>
+  <link rel="stylesheet" href="/assets/css/admin-console.css?v=1">
+  <script src="/assets/js/admin-console.js?v=1" defer></script>
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <a class="admin-brand" href="/administration/" aria-label="Benda Beauté — console administrateur"><span class="admin-brand-icon" aria-hidden="true"><svg viewBox="0 0 42 42" width="28" height="28" focusable="false"><path fill="currentColor" d="M12 8h11a8 8 0 0 1 5.8 13.5A8 8 0 0 1 23 35H12V8Zm6 5v6h5a3 3 0 1 0 0-6h-5Zm0 11v6h5a3 3 0 1 0 0-6h-5Z"/></svg></span><span>Benda <b>Beauté</b><small>CONSOLE ADMINISTRATEUR</small></span></a>
+      <nav aria-label="Navigation administrateur">
+        <button class="admin-nav active" data-section="overview"><span>▦</span> Vue générale</button>
+        <button class="admin-nav" data-section="salons"><span>⌂</span> Salons <em id="nav-salon-count">—</em></button>
+        <button class="admin-nav" data-section="subscriptions"><span>↻</span> Abonnements</button>
+        <button class="admin-nav" data-section="finance"><span>◒</span> Revenus et dépenses</button>
+        <button class="admin-nav" data-section="stylists"><span>✂</span> Coiffeurs</button>
+        <button class="admin-nav" data-section="audit"><span>☷</span> Journal admin</button>
+      </nav>
+      <div class="sidebar-bottom"><span class="live-dot"></span> Console sécurisée<br><small>Connecté en administrateur</small><a href="/admin/">Ouvrir l’administration Django ↗</a></div>
+    </aside>
+    <main class="admin-main">
+      <header class="admin-topbar"><div><span class="kicker">BENDABEAUTE.COM · CONSOLE DE GESTION</span><h1 id="page-title">Vue générale</h1><p id="page-subtitle">Pilotez la plateforme, ses abonnements et ses finances.</p></div><div class="topbar-actions"><label for="global-start">Période</label><input id="global-start" type="date"><span>à</span><input id="global-end" type="date"><button id="refresh-all" class="icon-button" type="button" aria-label="Actualiser les données">↻</button><a href="/admin/logout/?next=/" class="logout-link">Quitter</a></div></header>
+      <div id="admin-alert" class="admin-alert" role="status" aria-live="polite" hidden></div>
+
+      <section class="admin-section active" id="section-overview">
+        <div class="section-intro"><div><h2>Votre activité en un coup d’œil</h2><p>Les paiements sont comptés à leur réception par la plateforme. Les montants CDF et USD restent séparés.</p></div><span class="period-pill" id="period-label">Ce mois</span></div>
+        <div class="metric-grid">
+          <article class="metric-card metric-primary"><span>Salons enregistrés</span><strong id="metric-salons">—</strong><small id="metric-new-salons">Chargement…</small></article>
+          <article class="metric-card"><span>Abonnements actifs</span><strong id="metric-active">—</strong><small><i id="metric-paid">—</i> payants · <i id="metric-trial">—</i> en essai</small></article>
+          <article class="metric-card"><span>Coiffeurs actifs</span><strong id="metric-stylists">—</strong><small>Comptes créés sur la plateforme</small></article>
+          <article class="metric-card"><span>Revenus Benda Beauté · abonnements</span><strong id="metric-revenue-cdf">—</strong><small id="metric-revenue-usd">— USD</small></article>
+          <article class="metric-card"><span>Recettes déclarées des salons</span><strong id="metric-salon-revenue-cdf">—</strong><small id="metric-salon-revenue-usd">— USD · cumul indépendant</small></article>
+          <article class="metric-card"><span>Dépenses de la période</span><strong id="metric-expense-cdf">—</strong><small id="metric-expense-usd">— USD</small></article>
+          <article class="metric-card metric-net"><span>Résultat net enregistré</span><strong id="metric-net-cdf">—</strong><small id="metric-net-usd">— USD · sans conversion entre devises</small></article>
+        </div>
+        <div class="overview-grid">
+          <section class="admin-card"><div class="card-heading"><div><h2>Comptes de la plateforme</h2><p>Abonnements Benda Beauté et charges · CDF · par période</p></div><span class="legend"><i></i> Revenus <i class="expense-legend"></i> Dépenses</span></div><div id="finance-chart" class="finance-chart" aria-label="Graphique des revenus et dépenses de la plateforme en CDF"></div></section>
+          <section class="admin-card"><div class="card-heading"><div><h2>État des abonnements</h2><p>Accès actuels aux salons</p></div></div><div id="subscription-breakdown" class="subscription-breakdown"></div></section>
+        </div>
+        <div class="overview-grid lower-grid">
+          <section class="admin-card"><div class="card-heading"><div><h2>Derniers paiements reçus</h2><p>Transferts confirmés ou crédités</p></div><button class="link-button" data-go="subscriptions">Voir tous →</button></div><div id="recent-payments" class="compact-list"></div></section>
+          <section class="admin-card"><div class="card-heading"><div><h2>Dépenses récentes</h2><p>Charges enregistrées par l’administration</p></div><button class="link-button" data-go="finance">Gérer →</button></div><div id="recent-expenses" class="compact-list"></div></section>
+        </div>
+      </section>
+
+      <section class="admin-section" id="section-salons">
+        <div class="section-intro"><div><h2>Répertoire des salons</h2><p>État d’accès, propriétaire, équipe et revenus par salon sur la période.</p></div></div>
+        <div class="admin-card table-card"><div class="table-toolbar"><input id="salon-search" type="search" placeholder="Nom du salon, propriétaire, téléphone…"><select id="salon-status"><option value="">Tous les salons</option><option value="ACTIF">Salons actifs</option><option value="INACTIF">Salons désactivés</option><option value="SUSPENDU">Abonnement suspendu</option></select><button id="salons-refresh" class="button-outline">Actualiser</button></div><div class="table-scroll"><table><thead><tr><th>Salon / propriétaire</th><th>Contact</th><th>Équipe</th><th>Abonnement</th><th>Échéance</th><th>Revenus période</th><th>Actions</th></tr></thead><tbody id="salons-table"></tbody></table></div><div class="pagination"><span id="salons-page-label">—</span><div><button id="salons-prev" class="button-outline">←</button><button id="salons-next" class="button-outline">→</button></div></div></div>
+      </section>
+
+      <section class="admin-section" id="section-subscriptions">
+        <div class="section-intro"><div><h2>Abonnements et paiements</h2><p>Consultez les transferts, contrôlez les captures et gérez les accès. Les accès offerts par l’administration sont journalisés mais exclus du chiffre d’affaires.</p></div></div>
+        <div class="metric-strip"><div><span>Actifs</span><strong id="sub-active">—</strong></div><div><span>En essai</span><strong id="sub-trial">—</strong></div><div><span>Expirés</span><strong id="sub-expired">—</strong></div><div><span>Suspendus par admin</span><strong id="sub-suspended">—</strong></div></div>
+        <div class="admin-card table-card"><div class="table-toolbar"><input id="payment-search" type="search" placeholder="Salon, propriétaire ou référence…"><select id="payment-status"><option value="">Tous les paiements</option><option value="EN_ATTENTE">À vérifier</option><option value="A_COMPLETER">Crédit à compléter</option><option value="CONFIRME">Confirmés</option><option value="REFUSE">Refusés</option></select><button id="payments-refresh" class="button-outline">Actualiser</button></div><div class="table-scroll"><table><thead><tr><th>Date / salon</th><th>Propriétaire</th><th>Offre / opérateur</th><th>Reçu</th><th>Vérification</th><th>Capture</th></tr></thead><tbody id="payments-table"></tbody></table></div><div class="pagination"><span id="payments-page-label">—</span><div><button id="payments-prev" class="button-outline">←</button><button id="payments-next" class="button-outline">→</button></div></div></div>
+        <p class="admin-footnote">Pour vérifier ou refuser manuellement une preuve avec le détail du reçu, l’administration Django reste accessible depuis le menu latéral. Les boutons de gestion d’accès sur chaque salon permettent de suspendre, rétablir ou accorder une période d’accès.</p>
+      </section>
+
+      <section class="admin-section" id="section-finance">
+        <div class="section-intro"><div><h2>Comptabilité de la plateforme</h2><p>Enregistrez l’hébergement, le domaine, la publicité, les outils et les autres charges de Benda Beauté.</p></div><button id="new-expense" class="button-primary">+ Ajouter une dépense</button></div>
+        <div class="metric-grid finance-metrics"><article class="metric-card"><span>Revenus CDF</span><strong id="finance-income-cdf">—</strong><small id="finance-payment-count">— paiements</small></article><article class="metric-card"><span>Revenus USD</span><strong id="finance-income-usd">—</strong><small>Paiements réellement reçus</small></article><article class="metric-card"><span>Dépenses CDF</span><strong id="finance-cost-cdf">—</strong><small id="finance-expense-count">— dépenses</small></article><article class="metric-card"><span>Dépenses USD</span><strong id="finance-cost-usd">—</strong><small>Devises non converties automatiquement</small></article><article class="metric-card metric-net"><span>Net CDF</span><strong id="finance-net-cdf">—</strong><small>Revenus CDF moins dépenses CDF</small></article><article class="metric-card metric-net"><span>Net USD</span><strong id="finance-net-usd">—</strong><small>Revenus USD moins dépenses USD</small></article></div>
+        <div class="admin-card table-card"><div class="table-toolbar"><h2>Journal des dépenses</h2><label class="checkbox-filter"><input id="include-archived" type="checkbox"> Inclure les dépenses archivées</label><button id="expenses-refresh" class="button-outline">Actualiser</button></div><div class="table-scroll"><table><thead><tr><th>Date</th><th>Catégorie</th><th>Libellé / fournisseur</th><th>Montant</th><th>Type</th><th>Actions</th></tr></thead><tbody id="expenses-table"></tbody></table></div><div class="pagination"><span id="expenses-page-label">—</span><div><button id="expenses-prev" class="button-outline">←</button><button id="expenses-next" class="button-outline">→</button></div></div></div>
+        <section class="admin-card category-card"><div class="card-heading"><div><h2>Dépenses par catégorie</h2><p>Répartition sur la période sélectionnée</p></div></div><div id="expense-categories" class="category-breakdown"></div></section>
+      </section>
+
+      <section class="admin-section" id="section-stylists">
+        <div class="section-intro"><div><h2>Répertoire des coiffeurs</h2><p>Identité, contacts, salon de rattachement et état du profil. Consultation réservée à l’administrateur.</p></div></div>
+        <div class="admin-card table-card"><div class="table-toolbar"><input id="stylist-search" type="search" placeholder="Nom, numéro, email ou salon…"><button id="stylists-refresh" class="button-outline">Actualiser</button></div><div class="table-scroll"><table><thead><tr><th>Identité</th><th>Contacts</th><th>Date de naissance</th><th>Salon</th><th>Compte / profil</th><th>Inscription</th></tr></thead><tbody id="stylists-table"></tbody></table></div><div class="pagination"><span id="stylists-page-label">—</span><div><button id="stylists-prev" class="button-outline">←</button><button id="stylists-next" class="button-outline">→</button></div></div></div>
+      </section>
+
+      <section class="admin-section" id="section-audit">
+        <div class="section-intro"><div><h2>Journal des interventions</h2><p>Historique non modifiable des suspensions, rétablissements et accès accordés manuellement.</p></div><button id="audit-refresh" class="button-outline">Actualiser</button></div>
+        <div class="admin-card table-card"><div class="table-scroll"><table><thead><tr><th>Date</th><th>Action</th><th>Salon</th><th>Administrateur</th><th>Motif</th><th>Échéance avant → après</th></tr></thead><tbody id="audit-table"></tbody></table></div></div>
+      </section>
+      <footer class="admin-footer">Benda Beauté · Console interne · Les revenus et charges en CDF et USD sont présentés séparément.</footer>
+    </main>
+  </div>
+
+  <dialog id="expense-dialog" class="admin-dialog"><form id="expense-form" method="dialog"><div class="dialog-header"><div><span class="kicker">COMPTABILITÉ PLATEFORME</span><h2 id="expense-dialog-title">Nouvelle dépense</h2></div><button type="button" class="dialog-close" data-close-dialog aria-label="Fermer">×</button></div><input type="hidden" id="expense-id"><label>Date<input id="expense-date" type="date" required></label><label>Catégorie<select id="expense-category" required><option value="HEBERGEMENT">Hébergement</option><option value="PUBLICITE">Publicité</option><option value="DOMAINE">Nom de domaine</option><option value="LOGICIELS">Logiciels et services</option><option value="PERSONNEL">Personnel et prestataires</option><option value="BANCAIRE">Frais financiers</option><option value="MATERIEL">Matériel</option><option value="AUTRE">Autre</option></select></label><label>Libellé<input id="expense-label" maxlength="180" placeholder="Ex. Hébergement cloud octobre" required></label><label>Fournisseur<input id="expense-vendor" maxlength="180" placeholder="Ex. Hébergeur ou régie publicitaire"></label><div class="dialog-row"><label>Montant<input id="expense-amount" type="number" min="0.01" step="0.01" inputmode="decimal" required></label><label>Devise<select id="expense-currency"><option value="CDF">CDF</option><option value="USD">USD</option></select></label></div><label class="checkbox-filter"><input id="expense-recurring" type="checkbox"> Charge récurrente</label><label>Note<textarea id="expense-note" maxlength="500" rows="3"></textarea></label><p id="expense-error" class="form-error" hidden></p><div class="dialog-actions"><button type="button" class="button-outline" data-close-dialog>Annuler</button><button type="submit" class="button-primary">Enregistrer</button></div></form></dialog>
+
+  <dialog id="salon-dialog" class="admin-dialog"><form id="salon-action-form" method="dialog"><div class="dialog-header"><div><span class="kicker">GESTION D’ACCÈS</span><h2 id="salon-dialog-title">Gérer l’abonnement</h2><p id="salon-dialog-subtitle"></p></div><button type="button" class="dialog-close" data-close-dialog aria-label="Fermer">×</button></div><input type="hidden" id="action-salon-id"><label>Action<select id="salon-action"><option value="suspendre">Suspendre l’abonnement</option><option value="retablir">Rétablir l’abonnement</option><option value="accorder">Accorder un accès gratuit</option></select></label><label id="grant-duration-row">Durée accordée<select id="grant-duration"><option value="1">1 mois</option><option value="3">3 mois</option><option value="6">6 mois</option><option value="12">12 mois</option></select></label><label>Motif requis<textarea id="salon-action-reason" maxlength="500" minlength="5" rows="3" placeholder="Expliquez brièvement la raison de cette intervention…" required></textarea></label><p class="dialog-warning">Chaque action est inscrite dans le journal d’administration. Un accès accordé manuellement n’est pas enregistré comme un paiement.</p><p id="salon-action-error" class="form-error" hidden></p><div class="dialog-actions"><button type="button" class="button-outline" data-close-dialog>Annuler</button><button type="submit" class="button-primary">Confirmer l’action</button></div></form></dialog>
+</body>
+</html>

@@ -1,0 +1,24 @@
+.venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+*.sqlite3
+backend/media/
+backend/private_payments/
+backend/staticfiles/
+.coverage
+htmlcov/
+*.log
+.pytest_cache/
+.DS_Store
+Thumbs.db
+.browser-check/
+tools/previews/*-owner-check*/
+tools/previews/owner-browser*
+tools/previews/*-owner-check*.log
+tools/previews/owner-qr-fragment.html
+node_modules/
+/referencecapture/
+/Capture d’écran *.jpg
