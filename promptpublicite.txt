@@ -1,0 +1,262 @@
+# PROJET : PUBLICITÉ VIDÉO PROFESSIONNELLE SALONPRO — 60 SECONDES
+
+## 1. OBJECTIF
+
+Utilise HyperFrames et ses compétences disponibles pour créer une publicité vidéo professionnelle de 60 secondes exactement pour bendabeaute, une plateforme SaaS de gestion des salons de coiffure en République démocratique du Congo.
+
+La publicité doit donner envie aux propriétaires de salons de découvrir bendabeaute et de s'abonner.
+
+Ne te contente pas de créer un storyboard ou une maquette : réalise effectivement la vidéo, prévisualise-la, corrige les problèmes et exporte le fichier final MP4 si les outils nécessaires sont disponibles.
+
+## 2. IDENTITÉ VISUELLE
+
+- Nom de marque : bendabeaute.
+- Secteur : gestion numérique des salons de coiffure.
+- Public cible : propriétaires de salons, responsables et coiffeurs à Kinshasa et dans les autres villes de la RDC.
+- Format : vertical 9:16.
+- Résolution : 1080 × 1920.
+- Durée totale : 60 secondes exactement.
+- Fréquence : 30 images par seconde si le moteur le permet.
+- Style : publicité commerciale premium, moderne, dynamique, élégante et réaliste.
+- Couleurs principales : orange vif, noir profond et blanc.
+- Couleur orange de référence : #FF5E00.
+- Dégradé de référence : linear-gradient(145deg, #FF5E00 0%, #A63B00 100%).
+- Typographie : moderne, épaisse et parfaitement lisible sur smartphone.
+- Animations : transitions fluides, textes cinétiques, zooms subtils, glissements, révélations de l'interface et mouvements de caméra maîtrisés.
+- Musique : instrumentale moderne, dynamique et professionnelle, avec une licence adaptée à la publicité.
+- Voix off : français naturel, voix assurée, chaleureuse et persuasive. Choisir une voix adaptée au public congolais si disponible.
+- Ajouter des sous-titres français synchronisés avec la voix off.
+
+Évite les animations excessives, les textes minuscules, les interfaces surchargées et les transitions bon marché.
+
+## 3. SCÉNARIO COMPLET, SECONDE PAR SECONDE
+
+### SCÈNE 1 — 00:00 à 00:05 — LE PROBLÈME
+
+**Visuel :**
+Ouvre sur un salon de coiffure africain réaliste, avec plusieurs clients, des coiffeurs occupés, un responsable qui essaie de suivre les paiements et une ambiance animée.
+
+Commence avec des plans rapides et un léger effet de tension. Utilise une lumière contrastée, puis fais apparaître un texte animé en orange et blanc.
+
+**Texte à l'écran :**
+« Ton salon est difficile à gérer ? »
+
+**Voix off :**
+« Tu gères encore ton salon sans vraiment tout maîtriser ? »
+
+### SCÈNE 2 — 00:05 à 00:10 — LES CONSÉQUENCES
+
+**Visuel :**
+Montre un responsable qui cherche à comprendre les recettes de la journée, un carnet de notes, une file de clients et des informations difficiles à suivre.
+
+Fais apparaître brièvement trois expressions animées, l'une après l'autre.
+
+**Textes à l'écran :**
+« Clients mal suivis »
+« Recettes difficiles à contrôler »
+« Dépenses mal organisées »
+
+**Voix off :**
+« Entre les clients, les dépenses et les recettes, tu peux vite perdre le contrôle. »
+
+### SCÈNE 3 — 00:10 à 00:15 — RÉVÉLATION DE BENDABEAUTE
+
+**Visuel :**
+Fais disparaître le désordre dans une transition fluide vers un fond noir élégant. Un faisceau orange révèle le nom BENDABEAUTE.
+
+Anime ensuite une maquette de smartphone affichant une interface moderne de gestion de salon.
+
+**Texte à l'écran :**
+« Découvre SalonPro »
+
+Puis :
+
+« Ton salon. Mieux organisé. »
+
+**Voix off :**
+« Découvre SalonPro, la solution numérique pour mieux organiser ton salon de coiffure. »
+
+### SCÈNE 4 — 00:15 à 00:22 — LES COIFFURES ET LES CLIENTS
+
+**Visuel :**
+Présente une interface mobile de catalogue de coiffures avec des photos de styles de coiffure, des noms et des prix clairement affichés.
+
+Montre ensuite un client qui scanne un QR code et consulte le catalogue sur son téléphone.
+
+Utilise des mouvements de caméra fluides et des encadrements orange.
+
+**Textes à l'écran :**
+« Ton catalogue de coiffures »
+« Tes prix en un seul endroit »
+« Accès client par QR code »
+
+**Voix off :**
+« Présente tes coiffures et tes prix, et laisse tes clients découvrir ton catalogue grâce à un simple QR code. »
+
+### SCÈNE 5 — 00:22 à 00:29 — L'ÉQUIPE ET LES PRESTATIONS
+
+**Visuel :**
+Montre plusieurs coiffeurs travaillant dans un salon propre et moderne. Passe ensuite à une interface de suivi des prestations, des coiffeurs et de l'état d'avancement des coiffures.
+
+Utilise des cartes animées pour représenter les statuts : en attente, en cours et terminée.
+
+**Textes à l'écran :**
+« Organise ton équipe »
+« Suis les prestations »
+« Garde une meilleure visibilité »
+
+**Voix off :**
+« Organise ton équipe et suis les prestations pour savoir ce qui se passe dans ton salon. »
+
+### SCÈNE 6 — 00:29 à 00:36 — LES FINANCES
+
+**Visuel :**
+Présente un tableau de bord financier élégant avec des cartes illustrant les recettes, les dépenses et les résultats. Anime des graphiques et des indicateurs de manière sobre.
+
+N'invente aucun chiffre présenté comme une donnée réelle de BENDABEAUTE. Utilise des données de démonstration clairement fictives si nécessaire.
+
+**Textes à l'écran :**
+« Recettes »
+« Dépenses »
+« Suivi financier »
+
+**Voix off :**
+« Suis tes recettes et tes dépenses, et prends de meilleures décisions pour ton activité. »
+
+### SCÈNE 7 — 00:36 à 00:42 — UN SALON PLUS PROFESSIONNEL
+
+**Visuel :**
+Montre un propriétaire consultant calmement son téléphone pendant que son équipe travaille. Fais apparaître un smartphone et un ordinateur présentant une interface cohérente de SalonPro.
+
+Ajoute des lignes lumineuses orange reliant les différents éléments pour symboliser une gestion centralisée.
+
+**Textes à l'écran :**
+« Plus de visibilité »
+« Une meilleure organisation »
+« Une gestion plus professionnelle »
+
+**Voix off :**
+« Gagne en visibilité, améliore ton organisation et concentre-toi sur le développement de ton salon. »
+
+### SCÈNE 8 — 00:42 à 00:49 — PRÉSENTATION DES TARIFS
+
+**Visuel :**
+Fais apparaître deux cartes d'abonnement sur un fond noir premium avec des contours orange.
+
+La première carte présente l'abonnement mensuel. La deuxième présente l'abonnement annuel avec une mise en valeur de l'économie.
+
+Les montants doivent être grands, lisibles et parfaitement exacts.
+
+**Carte 1 :**
+
+« MENSUEL »
+
+**15 000 FC / mois**
+
+« Environ 6,67 $ / mois »
+
+**Carte 2 :**
+
+« ANNUEL »
+
+**160 000 FC / an**
+
+« Environ 71,11 $ / an »
+
+Ajoute un badge discret :
+
+« Économise 20 000 FC par an »
+
+Les équivalents en dollars sont calculés au taux fixe de 1 USD = 2 250 FC.
+
+**Voix off :**
+« Choisis ton abonnement : quinze mille francs congolais par mois, ou  soixante mille francs pour toute l'année. »
+
+### SCÈNE 9 — 00:49 à 00:54 — VALORISATION DE LA MARQUE
+
+**Visuel :**
+Fais revenir le logo BENDABEAUTE au centre. Autour du logo, révèle successivement un smartphone, une icône de catalogue, un QR code et un graphique financier.
+
+Fais monter légèrement la musique pour créer un moment mémorable.
+
+**Texte à l'écran :**
+« Ton salon mérite de passer au niveau supérieur. »
+
+**Voix off :**
+« Donne à ton salon les outils pour évoluer. »
+
+### SCÈNE 10 — 00:54 à 01:00 — APPEL À L'ACTION
+
+**Visuel :**
+Termine sur un écran de marque très propre : fond noir, dégradé orange, logo BendaBeaute, slogan et tarifs compacts.
+
+Le dernier écran doit rester suffisamment longtemps pour que le spectateur puisse lire les informations.
+
+**Texte principal :**
+« BENDABEAUTE »
+
+**Slogan :**
+« Ton salon, plus professionnel. »
+
+**Tarifs :**
+« 15 000 FC/mois · 160 000 FC/an »
+
+**Appel à l'action :**
+« Découvre BENDABEAUTE dès aujourd'hui »
+
+N'ajoute aucune adresse de site, aucun numéro WhatsApp et aucun QR code de contact réel tant que les coordonnées officielles ne sont pas fournies. Un QR code de démonstration ne doit pas être présenté comme un lien fonctionnel.
+
+**Voix off :**
+« BENDABEAUTE. Ton salon, plus professionnel. Découvre BENDABEAUTE dès aujourd'hui sur bendabeaute.com »
+
+Termine avec une animation sonore discrète et un fondu final propre à 60 secondes exactement.
+
+## 4. DIRECTION SONORE
+
+- Utilise une musique instrumentale moderne et motivante.
+- Maintiens la voix off clairement audible au-dessus de la musique.
+- Ajoute des effets sonores subtils aux transitions et aux apparitions du logo.
+- Synchronise les sous-titres avec les paroles.
+- Évite les silences involontaires et les coupures brusques.
+- Respecte les licences des médias et musiques utilisés.
+
+Si aucun outil de génération vocale n'est disponible, prépare la vidéo avec des sous-titres et indique clairement que la voix off doit encore être ajoutée.
+
+## 5. UTILISATION DU PROJET RÉEL
+
+Avant de produire les interfaces de démonstration, examine les fichiers disponibles du projet SalonPro.
+
+- Si de vraies captures d'écran sont disponibles, privilégie-les.
+- Respecte les couleurs, les composants et les fonctionnalités réellement présents.
+- Ne présente pas une maquette comme une capture authentique de l'application.
+- Ne prétends pas qu'une fonctionnalité est opérationnelle si elle n'est pas implémentée.
+- N'invente ni témoignages clients, ni statistiques de performance, ni nombre d'utilisateurs.
+- N'affiche aucune donnée personnelle ou aucun secret présent dans les fichiers du projet.
+
+## 6. EXIGENCES TECHNIQUES HYPERFRAMES
+
+1. Consulte la documentation et les compétences HyperFrames réellement installées.
+2. Crée un projet vidéo autonome dans un dossier publicitaire séparé.
+3. Construis les dix scènes avec leurs durées respectives.
+4. Utilise HTML, CSS et JavaScript selon les possibilités du moteur HyperFrames et utilise les fichers qui sont dans le projet SalonPro.
+5. Assure une composition adaptée au format vertical et aux écrans de smartphones.
+6. Vérifie les textes français, les montants, les transitions et les sous-titres.
+7. Prévisualise les scènes et corrige les problèmes de rendu.
+8. Exporte un MP4 H.264 en 1080 × 1920, à 30 images par seconde si possible.
+9. Vérifie que la vidéo dure exactement 60 secondes, soit 1 800 images à 30 images par seconde.
+10. Vérifie la lecture du fichier exporté et l'absence d'écran noir ou de texte coupé.
+
+Si un média externe, un service de génération vidéo, une voix IA ou une dépendance manque, identifie précisément le blocage et propose une solution réalisable. N'affirme jamais avoir exporté un fichier si le rendu n'a pas réellement abouti.
+
+## 7. LIVRABLES ATTENDUS
+
+À la fin, fournis :
+
+- La vidéo finale `bendabeaute_Publicite_60s.mp4`.
+- Les fichiers source nécessaires à sa modification.
+- Les éventuels sous-titres en fichier SRT.
+- Un aperçu ou une prévisualisation.
+- Le chemin exact de chaque fichier créé.
+- Un bref rapport indiquant la durée vérifiée, la résolution, la fréquence d'images et les éventuels éléments qui restent à finaliser.
+
+Commence maintenant par inspecter les outils et compétences HyperFrames disponibles, puis réalise le projet de bout en bout sans modifier ni casser l'application SalonPro.
