@@ -30,11 +30,23 @@
     }
     return result.donnees;
   }
+  async function logoutAdmin(button) {
+    if (button.disabled) return;
+    button.disabled = true;
+    try {
+      await api('/api/auth/deconnexion/', 'POST', {});
+      window.location.replace('/');
+    } catch (error) {
+      button.disabled = false;
+      alert(error.message, true);
+    }
+  }
+  document.querySelectorAll('#admin-logout, [data-admin-logout]').forEach(button => button.addEventListener('click', () => logoutAdmin(button)));
   function setPage(section) {
     state.section = section;
     document.querySelectorAll('.admin-section').forEach(item => item.classList.toggle('active', item.id === `section-${section}`));
     document.querySelectorAll('.admin-nav').forEach(item => item.classList.toggle('active', item.dataset.section === section));
-    const names = {overview: ['Vue générale', 'Pilotez la plateforme, ses abonnements et ses finances.'], salons: ['Salons', 'Répertoire et gestion des accès aux salons.'], subscriptions: ['Abonnements', 'Paiements reçus et interventions sur les accès.'], finance: ['Revenus et dépenses', 'Comptabilité de la plateforme Benda Beauté.'], stylists: ['Coiffeurs', 'Identités professionnelles et coordonnées.'], audit: ['Journal admin', 'Historique des décisions administratives.']};
+    const names = {overview: ['Vue générale', 'Pilotez la plateforme, ses abonnements et ses finances.'], salons: ['Salons', 'Répertoire et gestion des accès aux salons.'], subscriptions: ['Abonnements', 'Paiements reçus et interventions sur les accès.'], finance: ['Revenus et dépenses', 'Comptabilité de la plateforme Benda Beauté.'], stylists: ['Coiffeurs', 'Identités professionnelles et coordonnées.'], audit: ['Journal admin', 'Historique des décisions administratives.'], profile: ['Mon profil', 'Informations du compte administrateur connecté.']};
     $('page-title').textContent = names[section][0]; $('page-subtitle').textContent = names[section][1];
     alert(''); loadSection(section).catch(error => alert(error.message, true));
   }

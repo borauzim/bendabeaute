@@ -45,9 +45,9 @@ def offer_for_amount(value, currency='CDF'):
 
 def subscription_data(salon, now=None):
     now = now or timezone.now()
-    trial_end = salon.essai_debut + timedelta(days=7)
+    trial_end = salon.essai_debut + timedelta(days=7) if salon.essai_eligible else salon.date_creation
     paid = salon.abonnement_jusqua and salon.abonnement_jusqua > now
-    trial = trial_end > now
+    trial = salon.essai_eligible and trial_end > now
     end = salon.abonnement_jusqua if paid else trial_end
     suspended = bool(salon.abonnement_suspendu_admin)
     return {'statut': 'ACTIF' if paid else 'ESSAI' if trial else 'EXPIRE',
@@ -76,10 +76,22 @@ def require_active_subscription(salon):
 
 
 class AbonnementActif(BasePermission):
-    message = 'Votre essai ou abonnement est terminé. Renouvelez à 10 000 FC par mois pour reprendre votre activité.'
+    message = 'Le salon est en lecture seule : renouvelez l’abonnement pour reprendre les modifications et les opérations.'
 
     def has_permission(self, request, view):
         if request.method in SAFE_METHODS:
             return True
-        salon = request.user.salons_possedes.filter(actif=True, configuration_terminee=True).first() if request.user.is_authenticated else None
+        salon = None
+        if request.user.is_authenticated and request.user.role == 'PROPRIETAIRE':
+            salons = request.user.salons_possedes.filter(actif=True, configuration_terminee=True)
+            selected_id = request.session.get('salon_actif_id')
+            salon = salons.filter(pk=selected_id).first() if selected_id else None
+            salon = salon or salons.order_by('date_creation', 'pk').first()
+        elif request.user.is_authenticated and request.user.role == 'COIFFEUR':
+            from salons.models import MembreSalon
+            member = MembreSalon.objects.select_related('salon').filter(
+                coiffeur=request.user, actif=True, salon__actif=True,
+                salon__configuration_terminee=True, salon__proprietaire__is_active=True,
+            ).first()
+            salon = member.salon if member else None
         return bool(salon and subscription_data(salon)['actif'])

@@ -26,7 +26,7 @@ class AffectationCommandeView(APIView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         with transaction.atomic():
-            salon = owner_salon(request.user, lock=True)
+            salon = owner_salon(request, lock=True)
             if not subscription_data(salon)['actif']:
                 return failure('L’abonnement du salon est expiré. Renouvelez-le pour attribuer une commande.', 403)
             order = get_object_or_404(Commande.objects.select_for_update(), pk=pk, salon=salon)
@@ -68,7 +68,7 @@ class StatutCoiffeur(serializers.Serializer):
 
 
 class CommandeCoiffeurDetailView(APIView):
-    permission_classes = [EstCoiffeur]
+    permission_classes = [EstCoiffeur, AbonnementActif]
 
     def patch(self, request, pk):
         serializer = StatutCoiffeur(data=request.data)

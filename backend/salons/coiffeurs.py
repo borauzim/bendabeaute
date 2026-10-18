@@ -118,7 +118,7 @@ class ActiviteMembreProprietaireView(APIView):
     permission_classes = [EstProprietaire]
 
     def get(self, request, membre_id):
-        salon = owner_salon(request.user)
+        salon = owner_salon(request)
         member = get_object_or_404(MembreSalon.objects.select_related('coiffeur'),
                                    pk=membre_id, salon=salon, actif=True, coiffeur__is_active=True)
         serializer = PeriodeCoiffeur(data=request.query_params)

@@ -16,11 +16,17 @@ from .serializers import (SalonPublicSerializer, SalonConfigurationSerializer, C
                           LogoSalonSerializer, NomSalonSerializer, LocalisationSalonSerializer,
                           CatalogueSalonSerializer, CodeAdhesionSerializer, DecisionAdhesionSerializer)
 from .onboarding import code_recrutement, hash_code, lien_public, qr_svg, qr_affiche_svg, qr_affiche_pdf, QR_PAPER_SIZES
-from abonnements.logic import subscription_data
+from abonnements.logic import AbonnementActif, require_active_subscription, subscription_data
 
 
-def salon_proprietaire(user):
-    return Salon.objects.filter(proprietaire=user).order_by('date_creation').first()
+def salon_proprietaire(request_or_user, user=None, lock=False):
+    request = request_or_user if hasattr(request_or_user, 'session') and hasattr(request_or_user, 'user') else None
+    owner = user or (request.user if request else request_or_user)
+    rows = Salon.objects.select_for_update() if lock else Salon.objects
+    rows = rows.filter(proprietaire=owner)
+    selected_id = request.session.get('salon_actif_id') if request else None
+    salon = rows.filter(pk=selected_id).first() if selected_id else None
+    return salon or rows.order_by('date_creation', 'pk').first()
 
 
 def configuration(salon, request):
@@ -58,7 +64,7 @@ class ConfigurationSalonView(APIView):
     def get(self, request):
         if not request.user.profil_complet:
             return failure('Complétez votre profil avant de créer le salon.', 403, 'profil_incomplet')
-        return success(configuration(salon_proprietaire(request.user), request))
+        return success(configuration(salon_proprietaire(request), request))
 
     def post(self, request):
         if not request.user.profil_complet:
@@ -76,12 +82,14 @@ class ConfigurationSalonView(APIView):
         with transaction.atomic():
             # Un seul brouillon créé, même si deux onglets démarrent simultanément.
             user = Utilisateur.objects.select_for_update().get(pk=request.user.pk)
-            salon = salon_proprietaire(user)
+            salon = salon_proprietaire(request, user=user, lock=True)
             if not salon:
                 if step != 'logo':
                     return failure('Commencez par le logo du salon.', 409, 'ordre_etapes')
+                first_salon = not Salon.objects.filter(proprietaire=user).exists()
                 salon = Salon(proprietaire=user, nom='Mon salon', slug='s-' + uuid.uuid4().hex[:20],
-                              actif=False, configuration_terminee=False, telephone=user.telephone)
+                              actif=False, configuration_terminee=False, telephone=user.telephone,
+                              essai_eligible=first_salon)
             else:
                 salon = Salon.objects.select_for_update().get(pk=salon.pk)
             if salon.configuration_terminee and step != 'catalogue':
@@ -115,7 +123,7 @@ class ConfigurationSalonView(APIView):
                     return failure('Vérifiez l’identité et la localisation du salon.', 400)
                 if not salon.prestations.filter(actif=True, coiffure__actif=True).exists():
                     return failure('Choisissez au moins une coiffure.', 400)
-                if not salon.configuration_terminee:
+                if not salon.configuration_terminee and salon.essai_eligible:
                     salon.essai_debut = timezone.now()
                 salon.configuration_terminee = salon.actif = True
                 salon.code_hash = hash_code(code_recrutement(salon))
@@ -127,7 +135,7 @@ class ConfigurationSalonView(APIView):
 class LogoConfigurationView(APIView):
     permission_classes = [EstProprietaire]
     def get(self, request):
-        salon = salon_proprietaire(request.user)
+        salon = salon_proprietaire(request)
         if not salon:
             raise Http404
         return photo_response(salon.logo)
@@ -136,7 +144,8 @@ class LogoConfigurationView(APIView):
 class QrSalonView(APIView):
     permission_classes = [EstProprietaire]
     def get(self, request):
-        salon = get_object_or_404(Salon, proprietaire=request.user, configuration_terminee=True, actif=True)
+        salon = get_object_or_404(Salon, pk=salon_proprietaire(request).pk,
+                                  proprietaire=request.user, configuration_terminee=True, actif=True)
         url = lien_public(salon, request)
         if request.query_params.get('telechargement') == 'pdf':
             paper_size = request.query_params.get('taille', 'A4').upper()
@@ -156,10 +165,13 @@ class QrSalonView(APIView):
 
 
 class RenouvelerCodeView(APIView):
-    permission_classes = [EstProprietaire]
+    permission_classes = [EstProprietaire, AbonnementActif]
     def post(self, request):
         with transaction.atomic():
-            salon = get_object_or_404(Salon.objects.select_for_update(), proprietaire=request.user, configuration_terminee=True, actif=True)
+            selected = salon_proprietaire(request)
+            salon = get_object_or_404(Salon.objects.select_for_update(), pk=selected.pk,
+                                      proprietaire=request.user, configuration_terminee=True, actif=True)
+            require_active_subscription(salon)
             salon.code_nonce = uuid.uuid4()
             salon.code_hash = hash_code(code_recrutement(salon))
             salon.save(update_fields=['code_nonce', 'code_hash'])
@@ -190,6 +202,8 @@ class AdhesionCoiffeurView(APIView):
                                          actif=True, configuration_terminee=True, proprietaire__is_active=True).first()
             if not salon:
                 return failure('Code du salon invalide ou indisponible.', 400, 'code_invalide')
+            if not subscription_data(salon)['actif']:
+                return failure('Le salon est en lecture seule. Son propriétaire doit renouveler l’abonnement avant de recevoir une demande.', 403, 'abonnement_inactif')
             if DemandeAdhesion.objects.filter(coiffeur=user, statut='EN_ATTENTE').exclude(salon=salon).exists():
                 return failure('Une demande est déjà en attente dans un autre salon.', 409, 'demande_existante')
             demande, created = DemandeAdhesion.objects.get_or_create(salon=salon, coiffeur=user)
@@ -212,7 +226,7 @@ class AdhesionCoiffeurView(APIView):
 class EquipeSalonView(APIView):
     permission_classes = [EstProprietaire]
     def get(self, request):
-        salon = salon_proprietaire(request.user)
+        salon = salon_proprietaire(request)
         if not salon or not salon.configuration_terminee:
             raise Http404
         def person(user):
@@ -224,16 +238,19 @@ class EquipeSalonView(APIView):
 
 
 class DecisionAdhesionView(APIView):
-    permission_classes = [EstProprietaire]
+    permission_classes = [EstProprietaire, AbonnementActif]
     def post(self, request, demande_id):
         serializer = DecisionAdhesionSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        initial = get_object_or_404(DemandeAdhesion, pk=demande_id, salon__proprietaire=request.user)
+        selected = salon_proprietaire(request)
+        initial = get_object_or_404(DemandeAdhesion, pk=demande_id, salon_id=selected.pk,
+                                    salon__proprietaire=request.user)
         with transaction.atomic():
             # Même ordre de verrouillage que la demande du coiffeur.
             user = Utilisateur.objects.select_for_update().get(pk=initial.coiffeur_id)
             salon = get_object_or_404(Salon.objects.select_for_update(), pk=initial.salon_id,
                                       proprietaire=request.user, actif=True, configuration_terminee=True)
+            require_active_subscription(salon)
             demande = DemandeAdhesion.objects.select_for_update().get(pk=initial.pk)
             if demande.statut != 'EN_ATTENTE':
                 return failure('Cette demande a déjà été traitée.', 409)

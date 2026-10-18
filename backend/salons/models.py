@@ -26,6 +26,7 @@ class Salon(models.Model):
     actif = models.BooleanField(default=True)
     commandes_activees = models.BooleanField(default=False)
     essai_debut = models.DateTimeField(default=timezone.now, editable=False)
+    essai_eligible = models.BooleanField(default=True, editable=False)
     abonnement_jusqua = models.DateTimeField(null=True, blank=True, editable=False)
     abonnement_suspendu_admin = models.BooleanField(default=False, editable=False)
     abonnement_suspension_motif = models.CharField(max_length=500, blank=True, editable=False)

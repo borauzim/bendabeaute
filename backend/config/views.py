@@ -19,7 +19,11 @@ def espace(request, role):
         return redirect('/proprietaire/' if request.user.role == 'PROPRIETAIRE' else '/coiffeur/')
     if not request.user.profil_complet:
         return redirect('/')
-    salon = request.user.salons_possedes.filter(configuration_terminee=True, actif=True).first() if role == 'PROPRIETAIRE' else None
+    salons = request.user.salons_possedes.filter(configuration_terminee=True, actif=True) if role == 'PROPRIETAIRE' else None
+    selected_id = request.session.get('salon_actif_id') if role == 'PROPRIETAIRE' else None
+    salon = (salons.filter(pk=selected_id).first() if selected_id else None) if salons is not None else None
+    if salons is not None and salon is None:
+        salon = salons.order_by('date_creation', 'pk').first()
     if role == 'PROPRIETAIRE' and not salon:
         return redirect('/proprietaire/configuration/')
     folder = 'proprietaire' if role == 'PROPRIETAIRE' else 'coiffeur'

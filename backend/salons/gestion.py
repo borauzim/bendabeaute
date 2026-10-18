@@ -1,4 +1,5 @@
 """Gestion du salon : toutes les ressources sont filtrées par propriétaire."""
+import uuid
 from decimal import Decimal
 from django.db import transaction
 from django.db.models import F
@@ -16,8 +17,14 @@ from abonnements.logic import subscription_data, AbonnementActif, require_active
 
 
 def owner_salon(user, lock=False):
+    request = user if hasattr(user, 'session') and hasattr(user, 'user') else None
+    if request:
+        user = request.user
     rows = Salon.objects.select_for_update() if lock else Salon.objects
-    return get_object_or_404(rows, proprietaire=user, actif=True, configuration_terminee=True)
+    rows = rows.filter(proprietaire=user, actif=True, configuration_terminee=True)
+    selected_id = request.session.get('salon_actif_id') if request else None
+    salon = rows.filter(pk=selected_id).first() if selected_id else None
+    return salon or get_object_or_404(rows.order_by('date_creation', 'pk'))
 
 
 def member_name(user):
@@ -53,16 +60,17 @@ class ParametresSerializer(serializers.Serializer):
 
 
 class GestionSalonView(APIView):
-    permission_classes = [EstProprietaire]
+    permission_classes = [EstProprietaire, AbonnementActif]
 
     def get(self, request):
-        return success(salon_data(owner_salon(request.user)))
+        return success(salon_data(owner_salon(request)))
 
     def patch(self, request):
         serializer = ParametresSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         with transaction.atomic():
-            salon = owner_salon(request.user, lock=True)
+            salon = owner_salon(request, lock=True)
+            require_active_subscription(salon)
             for name, value in serializer.validated_data.items():
                 if name == 'taux_usd_cdf' and value != salon.taux_usd_cdf:
                     salon.taux_modifie_le = timezone.now()
@@ -71,15 +79,66 @@ class GestionSalonView(APIView):
         return success(salon_data(salon), 'Paramètres enregistrés.')
 
 
-class GestionLogoView(APIView):
+class SalonsProprietaireView(APIView):
     permission_classes = [EstProprietaire]
+
+    def get(self, request):
+        salons = list(Salon.objects.filter(proprietaire=request.user, actif=True,
+                                           configuration_terminee=True).order_by('date_creation', 'pk'))
+        selected = owner_salon(request)
+        return success({'salons': [{'id': str(salon.pk), 'nom': salon.nom,
+                                   'abonnement_actif': subscription_data(salon)['actif']}
+                                  for salon in salons],
+                        'salon_actif': str(selected.pk)})
+
+
+class SelectionSalonSerializer(serializers.Serializer):
+    salon_id = serializers.UUIDField()
+
+
+class SelectionSalonView(APIView):
+    permission_classes = [EstProprietaire]
+
+    def post(self, request):
+        serializer = SelectionSalonSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        salon = get_object_or_404(Salon, pk=serializer.validated_data['salon_id'],
+                                  proprietaire=request.user, actif=True, configuration_terminee=True)
+        request.session['salon_actif_id'] = str(salon.pk)
+        return success({'id': str(salon.pk), 'nom': salon.nom})
+
+
+class CreerSalonView(APIView):
+    permission_classes = [EstProprietaire]
+
+    def post(self, request):
+        with transaction.atomic():
+            user = type(request.user).objects.select_for_update().get(pk=request.user.pk)
+            draft = Salon.objects.select_for_update().filter(
+                proprietaire=user, configuration_terminee=False,
+            ).order_by('-date_creation', '-pk').first()
+            if not draft:
+                first_salon = not Salon.objects.filter(proprietaire=user).exists()
+                draft = Salon.objects.create(
+                    proprietaire=user, nom='Mon salon', slug='s-' + uuid.uuid4().hex[:20],
+                    actif=False, configuration_terminee=False, telephone=user.telephone,
+                    essai_eligible=first_salon,
+                )
+            request.session['salon_actif_id'] = str(draft.pk)
+        return success({'salon_id': str(draft.pk), 'configuration_url': '/proprietaire/configuration/'},
+                       'Votre nouveau salon est prêt à être configuré.')
+
+
+class GestionLogoView(APIView):
+    permission_classes = [EstProprietaire, AbonnementActif]
     parser_classes = [MultiPartParser, FormParser]
 
     def post(self, request):
         serializer = LogoSalonSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         with transaction.atomic():
-            salon = owner_salon(request.user, lock=True)
+            salon = owner_salon(request, lock=True)
+            require_active_subscription(salon)
             salon.logo = serializer.validated_data['logo']
             salon.save(update_fields=['logo'])
         return success(salon_data(salon), 'Logo enregistré.')
@@ -110,7 +169,7 @@ class GestionCatalogueView(APIView):
     permission_classes = [EstProprietaire, AbonnementActif]
 
     def get(self, request):
-        salon = owner_salon(request.user)
+        salon = owner_salon(request)
         rows = salon.prestations.filter(actif=True, coiffure__actif=True).select_related('coiffure')
         return success({'prestations': [prestation_data(row) for row in rows]})
 
@@ -118,7 +177,7 @@ class GestionCatalogueView(APIView):
         serializer = TarifsSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         with transaction.atomic():
-            salon = owner_salon(request.user, lock=True)
+            salon = owner_salon(request, lock=True)
             require_active_subscription(salon)
             values = serializer.validated_data['prestations']
             rows = {item.pk: item for item in salon.prestations.select_for_update().filter(
@@ -134,11 +193,12 @@ class GestionCatalogueView(APIView):
 
 
 class RetirerMembreView(APIView):
-    permission_classes = [EstProprietaire]
+    permission_classes = [EstProprietaire, AbonnementActif]
 
     def delete(self, request, membre_id):
         with transaction.atomic():
-            salon = owner_salon(request.user, lock=True)
+            salon = owner_salon(request, lock=True)
+            require_active_subscription(salon)
             member = get_object_or_404(MembreSalon.objects.select_for_update(), pk=membre_id, salon=salon)
             salon.commandes.filter(coiffeur_id=member.coiffeur_id, statut__in=['EN_ATTENTE', 'EN_COURS']).update(
                 coiffeur=None, revision=F('revision') + 1, modifie_le=timezone.now())

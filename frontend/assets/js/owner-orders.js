@@ -27,7 +27,7 @@
     const active = orders.commandes_activees && orders.reception_disponible;
     document.querySelectorAll('[data-orders-active]').forEach(button => {
       button.setAttribute('aria-pressed', String((button.dataset.ordersActive === 'true') === active));
-      button.disabled = switching;
+      button.disabled = switching || !orders.reception_disponible;
     });
     el('dashboard-orders-state').textContent = active ? 'Les commandes de vos clients arrivent automatiquement.' : 'La réception des commandes clients est désactivée.';
     el('orders-reception-state').textContent = active ? 'Vos clients peuvent commander depuis le QR ou le lien du salon. Les nouvelles commandes apparaissent automatiquement ici.' : 'La réception est suspendue. Activez-la pour permettre aux clients de commander.';
@@ -100,7 +100,7 @@
     el('subscription-banner').classList.toggle('expired', expired || suspended);
     el('subscription-banner-title').textContent = suspended ? 'Abonnement suspendu' : active && subscription.statut === 'ACTIF' ? 'Abonnement actif' : expired ? 'Votre essai ou abonnement est termine' : 'Votre semaine d?essai gratuit est en cours';
     const date = new Date(subscription.expire_le).toLocaleString('fr-FR');
-    el('subscription-banner-text').textContent = suspended ? `Votre acces est suspendu par l?administration.${subscription.motif_suspension_admin ? ` Motif : ${subscription.motif_suspension_admin}` : ''} Contactez Benda Beaute pour en savoir plus.` : active && subscription.statut === 'ACTIF' ? `Valable jusqu?au ${date}. Renouvellement : 10 000 FC par mois (5 $) ou 100 000 FC par an (50 $).` : expired ? 'Renouvelez a 10 000 FC par mois (5 $) ou 100 000 FC par an (50 $). Vos donnees restent consultables.' : `${subscription.jours_restants} jour(s) restant(s), jusqu?au ${date}. Ensuite : 10 000 FC par mois (5 $) ou 100 000 FC par an (50 $).`;
+    el('subscription-banner-text').textContent = suspended ? `Votre acces est suspendu par l?administration.${subscription.motif_suspension_admin ? ` Motif : ${subscription.motif_suspension_admin}` : ''} Votre espace est en lecture seule. Contactez Benda Beaute pour en savoir plus.` : active && subscription.statut === 'ACTIF' ? `Valable jusqu?au ${date}. Renouvellement : 10 000 FC par mois (5 $) ou 100 000 FC par an (50 $).` : expired ? 'Votre espace est en lecture seule : vos donnees restent consultables, mais les ventes, depenses, commandes et modifications sont suspendues. Renouvelez a 10 000 FC par mois (5 $) ou 100 000 FC par an (50 $) pour reprendre.' : `${subscription.jours_restants} jour(s) restant(s), jusqu?au ${date}. Ensuite, votre espace passera en lecture seule. Abonnement : 10 000 FC par mois (5 $) ou 100 000 FC par an (50 $).`;
     el('subscription-status').textContent = suspended ? 'Suspendu' : active && subscription.statut === 'ACTIF' ? 'Actif' : expired ? 'A renouveler' : 'Essai gratuit';
     el('subscription-end').textContent = date;
     el('subscription-payment-instructions').textContent = subscription.instructions_paiement || 'Effectuez le transfert avec l’opérateur choisi, puis ajoutez une capture lisible du reçu de paiement.';

@@ -32,12 +32,12 @@ def scoped_categories(salon):
 
 class CategoriesView(OwnerView):
     def get(self, request):
-        salon = owner_salon(request.user)
+        salon = owner_salon(request)
         return success(CategorieSerializer(scoped_categories(salon), many=True).data)
 
     def post(self, request):
         with transaction.atomic():
-            salon = owner_salon(request.user, lock=True)
+            salon = owner_salon(request, lock=True)
             require_active_subscription(salon)
             serializer = CategorieSerializer(data=request.data, context={'salon': salon})
             serializer.is_valid(raise_exception=True)
@@ -48,7 +48,7 @@ class CategoriesView(OwnerView):
 class CategorieDetailView(OwnerView):
     def patch(self, request, pk):
         with transaction.atomic():
-            salon = owner_salon(request.user, lock=True)
+            salon = owner_salon(request, lock=True)
             require_active_subscription(salon)
             category = get_object_or_404(CategorieDepense.objects.select_for_update(), pk=pk, salon=salon)
             serializer = CategorieSerializer(category, data=request.data, partial=True, context={'salon': salon})
@@ -102,7 +102,7 @@ def set_amounts(row, rate):
 
 class MouvementsView(OwnerView):
     def get(self, request):
-        salon = owner_salon(request.user)
+        salon = owner_salon(request)
         values = period_values(request)
         rows = filtered_rows(salon, values)
         paginator = Paginator(rows, 50)
@@ -112,7 +112,7 @@ class MouvementsView(OwnerView):
 
     def post(self, request):
         with transaction.atomic():
-            salon = owner_salon(request.user, lock=True)
+            salon = owner_salon(request, lock=True)
             require_active_subscription(salon)
             operation = serializers.UUIDField().run_validation(request.data['cle_operation']) if 'cle_operation' in request.data else uuid.uuid4()
             previous = salon.mouvements.filter(cle_operation=operation).first()
@@ -142,7 +142,7 @@ class MouvementsView(OwnerView):
 class MouvementDetailView(OwnerView):
     def patch(self, request, pk):
         with transaction.atomic():
-            salon = owner_salon(request.user, lock=True)
+            salon = owner_salon(request, lock=True)
             require_active_subscription(salon)
             row = get_object_or_404(MouvementFinancier.objects.select_for_update(), salon=salon, pk=pk)
             if row.annule:
@@ -175,7 +175,7 @@ class MouvementDetailView(OwnerView):
         serializer = CancelSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         with transaction.atomic():
-            salon = owner_salon(request.user, lock=True)
+            salon = owner_salon(request, lock=True)
             require_active_subscription(salon)
             row = get_object_or_404(MouvementFinancier.objects.select_for_update(), salon=salon, pk=pk)
             if serializer.validated_data['revision'] != row.revision:
@@ -190,7 +190,7 @@ class MouvementDetailView(OwnerView):
 
 class RapportView(OwnerView):
     def get(self, request):
-        salon = owner_salon(request.user)
+        salon = owner_salon(request)
         values = period_values(request, default_month=True)
         # Les filtres du journal ne changent pas les chiffres globaux de la période.
         rows = salon.mouvements.filter(annule=False, date__range=(values['debut'], values['fin']))
@@ -228,7 +228,7 @@ def safe_csv(value):
 
 class ExportView(OwnerView):
     def get(self, request):
-        salon = owner_salon(request.user)
+        salon = owner_salon(request)
         values = period_values(request)
         rows = filtered_rows(salon, values)
         if rows.count() > 50000:

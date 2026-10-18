@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'bendabeaute-static-v3';
+const CACHE_NAME = 'bendabeaute-static-v4';
 const ASSETS = [
   '/assets/css/client.css',
   '/assets/css/coiffeur.css', '/assets/js/coiffeur.js',

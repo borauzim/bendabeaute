@@ -154,6 +154,17 @@
   }
   function loadFields() {
     const salon = state.salon;
+    const trialNote = el('wizard-trial-note');
+    if (trialNote) {
+      trialNote.replaceChildren();
+      if (!salon || salon.essai_eligible) {
+        const strong = document.createElement('strong');
+        strong.textContent = '7 jours d’essai gratuit';
+        trialNote.append(strong, document.createTextNode(', puis 10 000 FC par mois ou 100 000 FC par an pour continuer à utiliser Benda Beauté. Aucun prélèvement automatique.'));
+      } else {
+        trialNote.textContent = 'Ce salon ne bénéficie pas d’essai gratuit : après sa création, un abonnement payant sera nécessaire pour utiliser les outils de gestion.';
+      }
+    }
     if (salon) {
       el('salon-name').value = salon.etape_configuration >= 2 ? salon.nom : '';
       el('salon-address').value = salon.adresse || '';
@@ -203,6 +214,11 @@
     el('salon-join-code').textContent = state.salon.code_coiffeurs;
     el('ready-public-link').href = state.salon.url_publique;
     el('salon-qr').src = '/api/salons/configuration/qr/?affiche=1';
+    const subscriptionNote = el('ready-subscription-note');
+    if (subscriptionNote) {
+      subscriptionNote.hidden = Boolean(state.salon.essai_eligible);
+      subscriptionNote.textContent = 'Ce salon est créé sans période d’essai. Son espace restera en lecture seule jusqu’à l’activation de son abonnement.';
+    }
     el('wizard-progress-note').textContent = 'Votre salon est créé';
     progress(true);
   }

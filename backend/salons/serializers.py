@@ -45,7 +45,7 @@ class SalonConfigurationSerializer(SalonPublicSerializer):
     def get_code_coiffeurs(self, obj):
         return code_recrutement(obj) if obj.configuration_terminee and obj.code_hash else None
     class Meta(SalonPublicSerializer.Meta):
-        fields = SalonPublicSerializer.Meta.fields + ['id', 'configuration_terminee', 'etape_configuration', 'url_publique', 'code_coiffeurs']
+        fields = SalonPublicSerializer.Meta.fields + ['id', 'configuration_terminee', 'etape_configuration', 'essai_eligible', 'url_publique', 'code_coiffeurs']
 
 
 class LogoSalonSerializer(serializers.Serializer):

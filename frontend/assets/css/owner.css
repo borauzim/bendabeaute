@@ -1,4 +1,4 @@
-/* Espace propriétaire : une même hiérarchie sur mobile et ordinateur. */
+/* Espace propriÃ©taire : une mÃªme hiÃ©rarchie sur mobile et ordinateur. */
 .owner-page{background:#f6f8fb}
 .owner-page .app-main{max-width:1440px}
 .owner-page .sidebar{width:246px;overflow-y:auto}
@@ -150,3 +150,5 @@
 @media(max-width:420px){.owner-form-grid{grid-template-columns:1fr}.owner-price-fields{grid-template-columns:1fr}.owner-price-fields>div:last-child label{display:none}.owner-page .owner-metrics .metric-icon{display:none}.owner-page .metric strong{font-size:1rem}.owner-page .form-actions .compact{width:100%}.ledger-pagination .compact{padding:8px;font-size:.65rem}}
 
 .owner-page .owner-price-fields{grid-template-columns:1fr}
+body.subscription-read-only #expense-form,body.subscription-read-only #sale-form,body.subscription-read-only #category-form,body.subscription-read-only #exchange-form,body.subscription-read-only #salon-settings-form,body.subscription-read-only #salon-logo-form,body.subscription-read-only #owner-catalogue-list,body.subscription-read-only #save-prices,body.subscription-read-only #revert-prices,body.subscription-read-only .ledger-row-actions,body.subscription-read-only #view-equipe .team-decisions,body.subscription-read-only #team-requests,body.subscription-read-only #team-members,body.subscription-read-only #orders-toggle,body.subscription-read-only #view-catalogue .page-heading a{opacity:.55;pointer-events:none;filter:grayscale(.25)}
+.owner-salon-switch{display:flex;align-items:center;gap:8px;min-width:0}.owner-salon-switch select{max-width:min(220px,28vw);height:36px;padding:0 28px 0 10px;border:1px solid #e4e8ee;border-radius:9px;background:#fff;color:#344258;font:inherit;font-size:.72rem;font-weight:700}.owner-salon-switch button{white-space:nowrap}@media(max-width:800px){.owner-salon-switch{width:100%;order:3}.owner-salon-switch select{max-width:none;flex:1}.owner-salon-switch button{flex:none}}

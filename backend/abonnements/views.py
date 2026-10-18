@@ -64,13 +64,13 @@ class AbonnementView(APIView):
     parser_classes = [MultiPartParser, FormParser]
 
     def get(self, request):
-        return success(abonnement_data(owner_salon(request.user)))
+        return success(abonnement_data(owner_salon(request)))
 
     def post(self, request):
         serializer = PaiementSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
-        salon = owner_salon(request.user)
+        salon = owner_salon(request)
         if not consume_quota([(f'preuve-paiement:{request.user.pk}', 10, 0)]):
             return failure('Trop de tentatives. Réessayez dans une heure.', 429)
         upload = data['preuve']; upload.seek(0)
@@ -105,7 +105,7 @@ class AbonnementView(APIView):
         content = None
         try:
             with transaction.atomic():
-                salon = owner_salon(request.user, lock=True)
+                salon = owner_salon(request, lock=True)
                 duplicate = duplicate_response()
                 if duplicate is not None:
                     return duplicate

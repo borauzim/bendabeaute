@@ -136,6 +136,7 @@
       if (!salon.horaires[day]) return;
       const row = node('div'); row.append(node('dt', '', day[0].toUpperCase() + day.slice(1)), node('dd', '', salon.horaires[day])); el('owner-salon-hours').append(row);
     });
+    document.body.classList.toggle('subscription-read-only', salon.abonnement?.actif === false);
   }
   function renderRate() {
     const rate = state.salon?.taux_usd_cdf;
@@ -488,15 +489,53 @@
     if (!state.csrf) state.csrf = (await api('/api/auth/configuration/')).csrf_token;
     const results = await Promise.all([api('/api/salons/proprietaire/'), api('/api/salons/proprietaire/catalogue/'), api('/api/finances/categories/')]);
     state.salon = results[0]; state.categories = results[2];
+    document.body.classList.toggle('subscription-read-only', state.salon.abonnement?.actif === false);
     if (!drafts.size) { state.catalogue = results[1].prestations; renderCatalogue(); }
     fillSettings(); renderCategories(); await Promise.all([loadReport(), loadLedger()]);
     el('owner-loading').hidden = true;
   }
+  async function loadSalonSelector() {
+    const data = await api('/api/salons/proprietaire/salons/');
+    const select = el('owner-salon-select');
+    select.replaceChildren(...data.salons.map(salon => {
+      const item = option(salon.id, salon.nom);
+      if (!salon.abonnement_actif) item.textContent += ' · Lecture seule';
+      return item;
+    }));
+    select.value = data.salon_actif;
+    select.hidden = data.salons.length < 2;
+  }
+  el('owner-salon-select').addEventListener('change', async event => {
+    event.currentTarget.disabled = true;
+    try {
+      await api('/api/salons/proprietaire/selection/', 'POST', {salon_id: event.currentTarget.value});
+      window.location.reload();
+    } catch (error) { event.currentTarget.disabled = false; announce(error.message, true); }
+  });
+  el('owner-create-salon').addEventListener('click', async event => {
+    const button = event.currentTarget; button.disabled = true;
+    try {
+      const result = await api('/api/salons/proprietaire/creer/', 'POST', {});
+      window.location.assign(result.configuration_url);
+    } catch (error) { button.disabled = false; announce(error.message, true); }
+  });
+  const writeOnlySelectors = '#expense-form, #sale-form, #category-form, #exchange-form, #salon-settings-form, #salon-logo-form, #owner-catalogue-list, #save-prices, #revert-prices, .ledger-row-actions, #view-equipe .team-decisions, #team-requests, #team-members, #orders-toggle, #view-catalogue .page-heading a';
+  document.addEventListener('click', event => {
+    if (!document.body.classList.contains('subscription-read-only') || !event.target.closest('button, a, [role="button"]')?.closest(writeOnlySelectors)) return;
+    event.preventDefault();
+    announce('Votre salon est en lecture seule. Renouvelez l’abonnement pour reprendre les opérations.');
+  }, true);
+  document.addEventListener('submit', event => {
+    if (!document.body.classList.contains('subscription-read-only') || !event.target.matches('#expense-form, #sale-form, #category-form, #exchange-form, #salon-settings-form, #salon-logo-form, #cancel-movement-form')) return;
+    event.preventDefault();
+    announce('Votre salon est en lecture seule. Renouvelez l’abonnement pour reprendre les opérations.');
+  }, true);
   el('refresh-owner').addEventListener('click', event => action(event.currentTarget, refreshAll));
   document.addEventListener('salonpro:team-updated', () => { if (state.salon) api('/api/salons/proprietaire/').then(salon => { state.salon = salon; renderSaleMembers(); return loadReport(); }).catch(error => announce(error.message, true)); });
   (async () => {
     try {
       state.csrf = (await api('/api/auth/configuration/')).csrf_token;
+      await loadSalonSelector();
       await refreshAll();
       try { const currency = localStorage.getItem(`salonpro-devise-${state.salon.id}`); if (['CDF', 'USD'].includes(currency)) setCurrency(currency); } catch {}
       resetEntry('expense'); resetEntry('sale'); el('owner-loading').hidden = true;

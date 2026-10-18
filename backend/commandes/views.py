@@ -140,10 +140,10 @@ class ReglagesSerializer(serializers.Serializer):
 
 
 class CommandesOwnerView(APIView):
-    permission_classes = [EstProprietaire]
+    permission_classes = [EstProprietaire, AbonnementActif]
 
     def get(self, request):
-        salon = owner_salon(request.user)
+        salon = owner_salon(request)
         rows = salon.commandes.select_related('coiffeur')
         status = request.query_params.get('statut', '')
         if status:
@@ -162,7 +162,7 @@ class CommandesOwnerView(APIView):
         serializer = ReglagesSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         with transaction.atomic():
-            salon = owner_salon(request.user, lock=True)
+            salon = owner_salon(request, lock=True)
             active = serializer.validated_data['active']
             if active and not subscription_data(salon)['actif']:
                 return failure('Renouvelez votre abonnement à 10 000 FC/mois pour recevoir les commandes.', 403)
@@ -185,7 +185,7 @@ class CommandeDetailView(APIView):
         serializer = StatutSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         with transaction.atomic():
-            salon = owner_salon(request.user, lock=True)
+            salon = owner_salon(request, lock=True)
             if not subscription_data(salon)['actif']:
                 return failure('Votre essai ou abonnement est terminé. Renouvelez pour traiter les commandes.', 403)
             order = get_object_or_404(Commande.objects.select_for_update(), pk=pk, salon=salon)
